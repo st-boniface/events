@@ -2,6 +2,8 @@
 
 A local-first organizational board for real-world gatherings.
 
+![Event Workboard in the browser](docs/preview.jpg)
+
 ## MVP contract
 
 - Create and switch between multiple events with date, location, and notes.
@@ -18,8 +20,23 @@ A local-first organizational board for real-world gatherings.
 
 Event Workboard owns event-specific invitations, bring commitments, and event work. Household Inventory remains authoritative for linked physical items. Shared snapshots are deliberate copies, not live collaboration or hidden synchronization.
 
-## Local checks
+## Links with other apps
+
+Opened by other apps:
+
+- `eventworkboard://add?source=inventory&sourceId=<id>&label=<name>` offers an item of Household Inventory as something to bring to the selected event.
+- `eventworkboard://import?data=<event>` offers an event that someone shared. Accepting it adds a copy and changes no existing event.
+
+Opens in other apps:
+
+- `inventory://open?itemId=<id>` shows the linked item in Household Inventory.
+
+Ids stay references: the app that an item comes from keeps owning it. The links work between installed phone apps. In a browser they do nothing yet (moritzbrantner/example-apps#61).
+
+## Development
 
 ```sh
-bun run verify
+bun install
+bun run start   # Expo development server
+bun run verify  # tests, type check and web build
 ```
