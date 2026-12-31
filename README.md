@@ -40,3 +40,7 @@ bun install
 bun run start   # Expo development server
 bun run verify  # tests, type check and web build
 ```
+
+## License
+
+[MIT](LICENSE)
