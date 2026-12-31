@@ -3,11 +3,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
-  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -38,6 +36,8 @@ import {
   type RsvpStatus,
   type TaskCategory,
 } from '../lib/events';
+import { shareAppLink } from '../platform/share-app-link';
+import { openAppLink, useAppLinks } from '../platform/use-app-links';
 
 const STORAGE_KEY = '@example-apps/events/collection-v1';
 
@@ -117,28 +117,20 @@ export default function EventWorkboardApp() {
     return () => clearTimeout(timer);
   }, [collection, hydrated]);
 
-  useEffect(() => {
-    const handleUrl = (url: string) => {
-      const inventory = parseInventoryEventHandoff(url);
-      if (inventory) {
-        setBringLabel(inventory.label);
-        setBringInventoryItemId(inventory.inventoryItemId);
-        setMessage('Inventory item staged in the Bring section. Create or select an event if needed, then add it.');
-        return;
-      }
-      const imported = parseEventImportHandoff(url);
-      if (imported) {
-        setPendingImport(imported);
-        setMessage('Shared event received. Review it before adding a local copy.');
-      }
-    };
-
-    void Linking.getInitialURL().then((url) => {
-      if (url) handleUrl(url);
-    });
-    const subscription = Linking.addEventListener('url', ({ url }) => handleUrl(url));
-    return () => subscription.remove();
-  }, []);
+  useAppLinks('eventworkboard', (url) => {
+    const inventory = parseInventoryEventHandoff(url);
+    if (inventory) {
+      setBringLabel(inventory.label);
+      setBringInventoryItemId(inventory.inventoryItemId);
+      setMessage('Inventory item staged in the Bring section. Create or select an event if needed, then add it.');
+      return;
+    }
+    const imported = parseEventImportHandoff(url);
+    if (imported) {
+      setPendingImport(imported);
+      setMessage('Shared event received. Review it before adding a local copy.');
+    }
+  });
 
   const selectedEvent = collection.events.find((event) => event.id === collection.selectedEventId) ?? null;
   const orderedEvents = useMemo(
@@ -325,7 +317,7 @@ export default function EventWorkboardApp() {
                       <Pressable onPress={() => updateSelected((event) => setBringItemBrought(event, item.id, !item.brought))} style={styles.textButton}><Text style={styles.actionText}>{item.brought ? 'Mark not brought' : 'Mark brought'}</Text></Pressable>
                       {item.inventoryItemId ? <Pressable onPress={() => {
                         const url = buildInventoryOpenHandoff(item);
-                        if (url) void Linking.openURL(url).catch(() => setMessage('Household Inventory could not be opened.'));
+                        if (url) void openAppLink(url).catch(() => setMessage('Household Inventory could not be opened.'));
                       }} style={styles.textButton}><Text style={styles.actionText}>Inventory</Text></Pressable> : null}
                       <Pressable onPress={() => updateSelected((event) => ({ ...event, bringItems: event.bringItems.filter((candidate) => candidate.id !== item.id), updatedAt: new Date().toISOString() }))} style={styles.textButton}><Text style={styles.deleteText}>Remove</Text></Pressable>
                     </View>
@@ -369,7 +361,7 @@ export default function EventWorkboardApp() {
               </View>
 
               <View style={styles.bottomActions}>
-                <Pressable onPress={() => void Share.share({ title: selectedEvent.title, message: buildEventImportHandoff(selectedEvent) }).catch(() => setMessage('This device could not open a share target.'))} style={styles.textButton}><Text style={styles.actionText}>Share a copy</Text></Pressable>
+                <Pressable onPress={() => void shareAppLink(selectedEvent.title, buildEventImportHandoff(selectedEvent)).then((result) => { if (result === 'copied') setMessage('Link copied. Whoever opens it gets a copy of this event.'); }).catch(() => setMessage('This device could not open a share target.'))} style={styles.textButton}><Text style={styles.actionText}>Share a copy</Text></Pressable>
                 <Pressable onPress={removeSelectedEvent} style={styles.textButton}><Text style={styles.deleteText}>Remove event</Text></Pressable>
               </View>
             </>
