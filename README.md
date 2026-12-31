@@ -31,7 +31,7 @@ Opens in other apps:
 
 - `inventory://open?itemId=<id>` shows the linked item in Household Inventory.
 
-Ids stay references: the app that an item comes from keeps owning it. The links work between installed phone apps. In a browser they do nothing yet (moritzbrantner/example-apps#61).
+Ids stay references: the app that an item comes from keeps owning it. In a browser the same links lead to the web versions, for example `eventworkboard://` to `https://st-boniface.github.io/events/#`. What follows the `#` stays in the browser.
 
 ## Development
 
